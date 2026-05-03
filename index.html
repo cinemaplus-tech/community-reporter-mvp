@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Community Reporter MVP | Report & Track Issues via WhatsApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f3b2c, #1e7e34);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn-whatsapp-nav {
+            background: #25D366;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 60px 0 40px;
+            background: linear-gradient(135deg, #0f3b2c 0%, #1e7e34 100%);
+            color: white;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #1e7e34;
+            padding: 12px 28px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+        }
+
+        /* WhatsApp mock */
+        .whatsapp-card {
+            background: #e9ecef;
+            border-radius: 28px;
+            padding: 16px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+
+        .chat-message {
+            background: white;
+            border-radius: 18px;
+            padding: 8px 14px;
+            margin: 8px 0;
+            max-width: 85%;
+            font-size: 0.85rem;
+        }
+
+        .chat-message.bot {
+            background: #dcf8c5;
+            margin-right: auto;
+        }
+
+        .chat-message.user {
+            background: white;
+            margin-left: auto;
+        }
+
+        /* Features grid */
+        .section {
+            padding: 64px 0;
+        }
+
+        .section-white {
+            background: white;
+        }
+
+        .section-gray {
+            background: #f8fafc;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 28px;
+            border-radius: 28px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            border: 1px solid #eef2ff;
+            text-align: center;
+        }
+
+        /* Dashboard table */
+        .dashboard-preview {
+            background: #0f172a;
+            border-radius: 24px;
+            padding: 20px;
+            overflow-x: auto;
+            color: #e2e8f0;
+        }
+
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dashboard-table th, .dashboard-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2d3a4e;
+        }
+
+        .status-new { color: #facc15; font-weight: 500; }
+        .status-progress { color: #60a5fa; }
+        .status-resolved { color: #4ade80; }
+
+        /* Admin cards */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border: 1px solid #e9eef3;
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: #1e7e34;
+        }
+
+        /* Form styling for report creator (demo) */
+        .demo-form {
+            background: white;
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+            margin-top: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1px solid #cbd5e1;
+            font-family: 'Inter', sans-serif;
+        }
+
+        textarea {
+            border-radius: 24px;
+            resize: vertical;
+        }
+
+        .btn-green {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 48px 0 24px;
+            text-align: center;
+        }
+
+        @media (max-width: 780px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+        .live-badge {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button, .btn-primary {
+            transition: all 0.2s;
+        }
+        .pulse {
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: scale(0.95);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-container">
+        <div class="logo"><i class="fab fa-whatsapp" style="color:#25D366;"></i> CommunityReporter</div>
+        <a href="https://wa.me/14155552671?text=Hello%21%20I%20want%20to%20report%20an%20issue" class="btn-whatsapp-nav" target="_blank"><i class="fab fa-whatsapp"></i> Report Now</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <div class="live-badge"><i class="fas fa-circle pulse" style="color:#b9f6ca; font-size: 10px;"></i> Live MVP · Real reports</div>
+            <h1>Report issues in 30 seconds via WhatsApp</h1>
+            <p>Potholes, broken lights, garbage dumping — we forward reports to local authorities & track resolution.</p>
+            <div style="display: flex; gap: 28px; margin: 24px 0;">
+                <div><div class="stat-number" id="totalReportsCount">189</div><div>Total reports</div></div>
+                <div><div class="stat-number" id="resolvedCount">94</div><div>Resolved</div></div>
+                <div><div class="stat-number">~2d</div><div>Avg response</div></div>
+            </div>
+            <a href="https://wa.me/14155552671?text=I%20want%20to%20report%20a%20pothole%20near%20my%20area" class="btn-primary" target="_blank"><i class="fab fa-whatsapp fa-lg"></i> Report via WhatsApp →</a>
+        </div>
+        <div class="whatsapp-card">
+            <div style="font-weight: 600; margin-bottom: 8px;"><i class="fab fa-whatsapp"></i> Community Bot</div>
+            <div class="chat-message bot">📢 *Report an issue*: Pothole, Streetlight, Garbage, Flooding, Security<br>Reply with number:<br>1️⃣ New report<br>2️⃣ Track status</div>
+            <div class="chat-message user">1</div>
+            <div class="chat-message bot">📍 Choose category:<br>1 - Pothole 🕳️<br>2 - Streetlight 💡<br>3 - Garbage 🗑️<br>4 - Flooding 🌊</div>
+            <div class="chat-message user">1</div>
+            <div class="chat-message bot">📸 Send photo or location. Then describe issue.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-white" id="features">
+    <div class="container">
+        <div class="section-header"><h2>MVP core features</h2><p>Built for citizens & local councils</p></div>
+        <div class="features-grid">
+            <div class="feature-card"><i class="fab fa-whatsapp" style="font-size: 2.5rem; color:#25D366;"></i><h3>WhatsApp-first</h3><p>No app install. Just send message, photo, or live location.</p></div>
+            <div class="feature-card"><i class="fas fa-chalkboard-user" style="font-size: 2.5rem; color:#0f3b2c;"></i><h3>Live Dashboard</h3><p>See all incoming reports, filter by status, update resolution.</p></div>
+            <div class="feature-card"><i class="fas fa-envelope" style="font-size: 2.5rem; color:#1e7e34;"></i><h3>Weekly email digest</h3><p>Council receives summary every Monday (MVP simulation).</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- LIVE MVP DASHBOARD + Report Creator (Admin simulation) -->
+<section class="section section-gray" id="dashboard">
+    <div class="container">
+        <div class="section-header"><h2>📋 Live Reports Dashboard (MVP)</h2><p>Real-time issue tracker — citizens & admins</p></div>
+        <div class="dashboard-preview">
+            <table class="dashboard-table">
+                <thead><tr><th>ID</th><th>Category</th><th>Location</th><th>Status</th><th>Reported</th><th>Action</th></tr></thead>
+                <tbody id="reportsTableBody">
+                    <!-- dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 24px;">
+            <button id="refreshDashboardBtn" style="background:#1e7e34; color:white; border:none; padding: 8px 18px; border-radius: 40px;"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button id="sendWeeklyDigestBtn" style="background:#334155; color:white; border:none; padding: 8px 20px; border-radius: 40px;"><i class="fas fa-envelope"></i> Simulate Weekly Report (Email)</button>
+        </div>
+        
+        <!-- Mini form to add a demo report (simulate WhatsApp) -->
+        <div class="demo-form">
+            <h3 style="margin-bottom: 12px;">➕ Simulate new WhatsApp report (MVP test)</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <select id="newCategory">
+                    <option value="Pothole">🕳️ Pothole</option>
+                    <option value="Streetlight">💡 Streetlight</option>
+                    <option value="Garbage">🗑️ Garbage</option>
+                    <option value="Flooding">🌊 Flooding</option>
+                    <option value="Security">🚨 Security</option>
+                </select>
+                <input type="text" id="newLocation" placeholder="Location / street" value="Main Road, near junction">
+                <textarea id="newDesc" rows="2" placeholder="Brief description ..." style="grid-column: span 2;">Road damaged, urgent fix needed</textarea>
+                <button id="addReportBtn" class="btn-green"><i class="fab fa-whatsapp"></i> + Add report (citizen via WhatsApp)</button>
+            </div>
+            <p class="live-badge" style="margin-top: 16px; background:#e9ecef; color:#0f172a;"><i class="fas fa-chart-line"></i> <span id="openReportsBadge">3</span> open issues · <span id="resolvedBadge">94</span> resolved</p>
+        </div>
+    </div>
+</section>
+
+<!-- Admin Panel Stats & Chart -->
+<section class="section section-white" id="admin">
+    <div class="container">
+        <div class="section-header"><h2>📊 Admin Overview</h2><p>Key metrics for council staff</p></div>
+        <div class="admin-stats">
+            <div class="stat-card"><i class="fas fa-flag-checkered"></i><h3 id="statOpen">21</h3><p>Open Reports</p></div>
+            <div class="stat-card"><i class="fas fa-check-circle"></i><h3 id="statResolved">94</h3><p>Resolved (all time)</p></div>
+            <div class="stat-card"><i class="fas fa-chart-simple"></i><h3 id="statThisWeek">12</h3><p>This week reports</p></div>
+            <div class="stat-card"><i class="fas fa-stopwatch"></i><h3 id="avgResolveDays">2.4</h3><p>Avg days to resolve</p></div>
+        </div>
+        <canvas id="categoryChart" style="max-height: 280px; max-width: 100%;"></canvas>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section section-gray" style="text-align: center;">
+    <div class="container">
+        <h2>🚀 Ready to test the MVP?</h2>
+        <p>Click WhatsApp button or use the simulator above to see live dashboard updates.</p>
+        <a href="https://wa.me/14155552671?text=Hello%2C%20I%20see%20a%20pothole%20on%20Oak%20Street" class="btn-primary" style="background:#25D366; color:white; margin-top: 16px; display: inline-flex;" target="_blank"><i class="fab fa-whatsapp"></i> Open WhatsApp →</a>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <p>Community Reporter MVP — fully functional demo with simulated WhatsApp flow & council dashboard. Built for local change.</p>
+        <p style="margin-top: 12px;">© 2025 · Open source · Contact: mvp@communityreporter.org</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // ---------- MVP DATA MODEL (local storage or default) ----------
+    let reports = [
+        { id: "REP-101", category: "Pothole", location: "Kenyatta Ave, near Total", status: "In Progress", reportedAt: "2025-05-01T10:30:00", description: "Deep pothole causing traffic" },
+        { id: "REP-102", category: "Streetlight", location: "Juja Road, Block B", status: "New", reportedAt: "2025-05-02T14:20:00", description: "Lamp broken for 2 weeks" },
+        { id: "REP-103", category: "Garbage", location: "Central Market back alley", status: "Resolved", reportedAt: "2025-04-28T09:15:00", description: "Uncollected trash" },
+        { id: "REP-104", category: "Flooding", location: "River Road bridge", status: "In Progress", reportedAt: "2025-05-03T08:00:00", description: "Drain blocked after rain" },
+        { id: "REP-105", category: "Security", location: "Hillview Estate", status: "New", reportedAt: "2025-05-03T11:45:00", description: "Streetlight outage & dark alley" }
+    ];
+
+    // Helper: update all UI elements
+    function saveReportsToLocal() {
+        localStorage.setItem("communityReports", JSON.stringify(reports));
+    }
+
+    function loadReports() {
+        const stored = localStorage.getItem("communityReports");
+        if(stored) {
+            reports = JSON.parse(stored);
+        } else {
+            // ensure initial reports have status consistent
+            reports = reports;
+        }
+        renderDashboard();
+        updateStatsAndChart();
+    }
+
+    function getStatusClass(status) {
+        if(status === "New") return "status-new";
+        if(status === "In Progress") return "status-progress";
+        if(status === "Resolved") return "status-resolved";
+        return "";
+    }
+
+    function renderDashboard() {
+        const tbody = document.getElementById("reportsTableBody");
+        if(!tbody) return;
+        tbody.innerHTML = "";
+        reports.slice().reverse().forEach(report => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerText = report.id;
+            row.insertCell(1).innerText = report.category;
+            row.insertCell(2).innerText = report.location.substring(0, 40);
+            const statusCell = row.insertCell(3);
+            statusCell.innerText = report.status;
+            statusCell.className = getStatusClass(report.status);
+            row.insertCell(4).innerText = new Date(report.reportedAt).toLocaleString().split(',')[0];
+            const actionCell = row.insertCell(5);
+            const select = document.createElement("select");
+            select.style.padding = "4px 8px";
+            select.style.borderRadius = "30px";
+            select.style.border = "1px solid #cbd5e1";
+            ["New","In Progress","Resolved"].forEach(opt => {
+                const option = document.createElement("option");
+                option.value = opt;
+                option.innerText = opt;
+                if(opt === report.status) option.selected = true;
+                select.appendChild(option);
+            });
+            select.addEventListener("change", (e) => {
+                report.status = e.target.value;
+                saveReportsToLocal();
+                renderDashboard();
+                updateStatsAndChart();
+                showToast("Status updated: " + report.id);
+            });
+            actionCell.appendChild(select);
+        });
+        // update open reports badge & counters
+        const openReportsCount = reports.filter(r => r.status !== "Resolved").length;
+        const resolvedTotal = reports.filter(r => r.status === "Resolved").length;
+        document.getElementById("totalReportsCount").innerText = reports.length;
+        document.getElementById("resolvedCount").innerText = resolvedTotal;
+        document.getElementById("openReportsBadge").innerText = openReportsCount;
+        document.getElementById("resolvedBadge").innerText = resolvedTotal;
+        document.getElementById("statOpen").innerText = openReportsCount;
+        document.getElementById("statResolved").innerText = resolvedTotal;
+        const thisWeek = reports.filter(r => {
+            const reportDate = new Date(r.reportedAt);
+            const now = new Date();
+            const weekAgo = new Date(); weekAgo.setDate(now.getDate() - 7);
+            return reportDate >= weekAgo;
+        }).length;
+        document.getElementById("statThisWeek").innerText = thisWeek;
+        // avg resolution days (for resolved reports)
+        const resolvedList = reports.filter(r => r.status === "Resolved" && r.resolvedAt);
+        let avgDays = 2.4;
+        if(resolvedList.length > 0) {
+            let totalDays = 0;
+            resolvedList.forEach(r => {
+                if(r.resolvedAt) {
+                    const start = new Date(r.reportedAt);
+                    const end = new Date(r.resolvedAt);
+                    const days = (end - start) / (1000*3600*24);
+                    totalDays += days;
+                } else {
+                    totalDays += 2.5;
+                }
+            });
+            avgDays = (totalDays / resolvedList.length).toFixed(1);
+        } else {
+            avgDays = "2.6";
+        }
+        document.getElementById("avgResolveDays").innerText = avgDays;
+    }
+
+    function updateStatsAndChart() {
+        const categories = ["Pothole", "Streetlight", "Garbage", "Flooding", "Security"];
+        const counts = categories.map(cat => reports.filter(r => r.category === cat).length);
+        if(window.categoryChart && typeof window.categoryChart.destroy === 'function') window.categoryChart.destroy();
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        window.categoryChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: categories,
+                datasets: [{
+                    label: 'Reports count',
+                    data: counts,
+                    backgroundColor: ['#0f3b2c', '#1e7e34', '#25D366', '#10b981', '#059669'],
+                    borderRadius: 8
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+    }
+
+    function addNewReport(category, location, description) {
+        const newId = "REP-" + (Math.floor(Math.random() * 900) + 200);
+        const nowISO = new Date().toISOString();
+        const newReport = {
+            id: newId,
+            category: category,
+            location: location || "Unknown area",
+            status: "New",
+            reportedAt: nowISO,
+            description: description || "Reported via WhatsApp"
+        };
+        reports.unshift(newReport);
+        saveReportsToLocal();
+        renderDashboard();
+        updateStatsAndChart();
+        showToast(`✅ New report ${newId} added! (simulated via WhatsApp)`);
+    }
+
+    function resolveRandomSimulation() {
+        // For realism: sometimes auto-resolve old "In Progress" after some time
+        const inProgress = reports.filter(r => r.status === "In Progress" && !r.resolvedAt);
+        if(inProgress.length > 0 && Math.random() > 0.7) {
+            const target = inProgress[0];
+            target.status = "Resolved";
+            target.resolvedAt = new Date().toISOString();
+            saveReportsToLocal();
+            renderDashboard();
+            updateStatsAndChart();
+        }
+    }
+
+    function showToast(msg) {
+        let toast = document.getElementById("liveToastMsg");
+        if(!toast) {
+            toast = document.createElement("div");
+            toast.id = "liveToastMsg";
+            toast.style.position = "fixed";
+            toast.style.bottom = "20px";
+            toast.style.right = "20px";
+            toast.style.backgroundColor = "#0f172a";
+            toast.style.color = "white";
+            toast.style.padding = "12px 20px";
+            toast.style.borderRadius = "40px";
+            toast.style.fontSize = "0.85rem";
+            toast.style.zIndex = "999";
+            toast.style.boxShadow = "0 6px 12px rgba(0,0,0,0.2)";
+            document.body.appendChild(toast);
+        }
+        toast.innerText = msg;
+        toast.style.opacity = "1";
+        setTimeout(() => {
+            toast.style.opacity = "0";
+        }, 2800);
+    }
+
+    // Simulate weekly email digest
+    function sendWeeklyDigest() {
+        const openIssues = reports.filter(r => r.status !== "Resolved").length;
+        const newThisWeek = reports.filter(r => {
+            const d = new Date(r.reportedAt);
+            const now = new Date();
+            const weekStart = new Date(); weekStart.setDate(now.getDate() - 7);
+            return d >= weekStart;
+        }).length;
+        const topCategory = () => {
+            const cats = ["Pothole","Streetlight","Garbage","Flooding","Security"];
+            const counts = cats.map(c => reports.filter(r => r.category === c).length);
+            const maxIdx = counts.indexOf(Math.max(...counts));
+            return cats[maxIdx];
+        };
+        alert(`📧 [SIMULATED] Weekly report sent to council@example.com\n\nSubject: Community Issues Summary (Week ${new Date().getWeek()})\n- Total open reports: ${openIssues}\n- New this week: ${newThisWeek}\n- Most reported category: ${topCategory()}\n- Top location hotspot: Main Road area\n\n✅ Admin dashboard updated live.`);
+        showToast("Weekly digest email sent! (MVP demo)");
+    }
+
+    // helper for week number
+    Date.prototype.getWeek = function() { const d = new Date(Date.UTC(this.getFullYear(), this.getMonth(), this.getDate())); const dayNum = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dayNum); const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1)); return Math.ceil((((d - yearStart) / 86400000) + 1)/7); };
+
+    // Event listeners
+    document.getElementById("refreshDashboardBtn")?.addEventListener("click", () => {
+        renderDashboard();
+        showToast("Dashboard refreshed");
+    });
+    document.getElementById("sendWeeklyDigestBtn")?.addEventListener("click", sendWeeklyDigest);
+    document.getElementById("addReportBtn")?.addEventListener("click", () => {
+        const category = document.getElementById("newCategory").value;
+        const location = document.getElementById("newLocation").value.trim();
+        const desc = document.getElementById("newDesc").value.trim();
+        if(!location) { alert("Please add a location"); return; }
+        addNewReport(category, location, desc);
+        document.getElementById("newDesc").value = "";
+        document.getElementById("newLocation").value = "Main Road, near junction";
+    });
+
+    // Real-time simulation of incoming reports: every 30 seconds random (MVP life)
+    let interval = setInterval(() => {
+        if(Math.random() > 0.65) {
+            const cats = ["Pothole","Streetlight","Garbage","Flooding","Security"];
+            const randCat = cats[Math.floor(Math.random() * cats.length)];
+            const randLoc = ["Hillcrest Rd", "Main Bazaar", "Central Square", "Old Town", "Eastside"];
+            const loc = randLoc[Math.floor(Math.random() * randLoc.length)];
+            addNewReport(randCat, loc, `Auto-report from WhatsApp simulation: ${randCat} issue`);
+        }
+        resolveRandomSimulation();
+    }, 25000);
+
+    // initial load
+    loadReports();
+    // additional live counter for open reports via setInterval
+    setInterval(() => {
+        const openCount = reports.filter(r => r.status !== "Resolved").length;
+        document.getElementById("statOpen").innerText = openCount;
+        document.getElementById("openReportsBadge").innerText = openCount;
+    }, 5000);
+</script>
+</body>
+</html>
